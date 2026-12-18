@@ -18,6 +18,7 @@ See [0Ver](https://0ver.org/).
   and `IOResult` containers
 - Fix `Nothing` not staying a singleton when unpickled with pickle
   protocols 0 and 1
+- Fix `collect_traces` not collecting traces in decorated `async` functions
 - Fix `{Success, Failure}.swap` returning `Any`
 - Fix type parameter variance of `Law{1,2,3}`, `Unwrappable`, `Contextable`,
   and `Trampoline`

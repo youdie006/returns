@@ -1,7 +1,8 @@
 import types
 from collections.abc import Callable, Generator
 from contextlib import AbstractContextManager, contextmanager
-from inspect import FrameInfo, stack
+from functools import wraps
+from inspect import FrameInfo, iscoroutinefunction, stack
 from typing import TypeVar, overload
 
 from returns.result import Failure
@@ -68,7 +69,17 @@ def collect_traces(
         finally:
             setattr(Failure, '_get_trace', unpatched_get_trace)  # noqa: B010
 
-    return factory()(function) if function else factory()
+    if function is None:
+        return factory()
+    if iscoroutinefunction(function):
+        # Keep tracing on while the coroutine runs, not only while it is made:
+        @wraps(function)
+        async def decorator(*args, **kwargs):
+            with factory():
+                return await function(*args, **kwargs)
+
+        return decorator  # type: ignore[return-value]
+    return factory()(function)
 
 
 def _get_trace(_self: Failure) -> list[FrameInfo] | None:
